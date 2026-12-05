@@ -132,18 +132,25 @@ svg {
 .timer.paused .i-pause { display: none; }
 
 /* --- Board ------------------------------------------------------------------ */
-.board-wrap {
+/* Board, number bar and tools form one group, centred vertically. */
+.stage {
+  --controls-h: 132px; /* number bar + tools + gaps, kept free for the board's size */
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: flex-end; /* keep the board right above the number bar */
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  container-type: size;
+}
+.board-wrap {
+  display: flex;
   justify-content: center;
   position: relative;
-  container-type: size;
 }
 
 .board {
-  --size: min(100cqw, 100cqh, 520px);
+  --size: min(100cqw, 100cqh - var(--controls-h), 520px);
   width: var(--size);
   height: var(--size);
   display: grid;
@@ -292,6 +299,7 @@ svg {
 .pencil-on .num b { font-size: 17px; color: var(--muted); }
 
 @media (max-height: 640px) {
+  .stage { --controls-h: 114px; }
   .num { height: 44px; }
   .num b { font-size: 20px; }
   .tool { padding: 4px 0; }

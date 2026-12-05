@@ -1,5 +1,5 @@
 /* Service worker: caches the whole app so it runs offline. */
-const CACHE = 'sudoku-v4';
+const CACHE = 'sudoku-v5';
 const ASSETS = [
   './',
   './index.html',
