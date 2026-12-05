@@ -10,7 +10,6 @@
   --hint: #0f8a5f;
   --accent: #2563eb;
   --accent-text: #ffffff;
-  --cell-related: #e6ecf6;
   --cell-same: #c7d7f5;
   --cell-selected: #9fc0fb;
   --btn: #e9eef7;
@@ -33,9 +32,8 @@
   --user: #6ea2ff;
   --hint: #3ecf98;
   --accent: #3b7cf5;
-  --cell-related: #12161d;
   --cell-same: #182640;
-  --cell-selected: #213d6b;
+  --cell-selected: #264a85;
   --btn: #0c0e12;
   --btn-active: #1a1d24;
   --shadow: none;
@@ -170,14 +168,12 @@ svg {
   font-weight: 500;
   color: var(--user);
   cursor: pointer;
-  transition: background-color .08s;
 }
 .cell.br { border-right: 2px solid var(--line-strong); }
 .cell.bb { border-bottom: 2px solid var(--line-strong); }
 .cell.c8 { border-right: 0; }
 .cell.r8 { border-bottom: 0; }
 
-.cell.related { background: var(--cell-related); }
 .cell.selected { background: var(--cell-selected); }
 
 .cell.given { color: var(--given); font-weight: 600; }

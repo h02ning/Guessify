@@ -85,10 +85,6 @@
       cl.toggle('given', state.given[i]);
       cl.toggle('hint', state.hint[i]);
       cl.toggle('selected', i === sel);
-      cl.toggle(
-        'related',
-        sel >= 0 && i !== sel && (ROW[i] === ROW[sel] || COL[i] === COL[sel] || BOX[i] === BOX[sel])
-      );
       const n = v ? 0 : state.notes[i];
       for (let d = 1; d <= 9; d++) {
         const ne = c.noteEls[d - 1];

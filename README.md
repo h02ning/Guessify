@@ -11,7 +11,7 @@ A Sudoku game you can install on your phone and play without internet.
   - Very hard: needs techniques harder than those
 - **Number bar** right below the grid, showing how many of each digit are still left
 - **Pencil mode** for notes. Placing a number removes that digit from the notes in its row, column and box
-- **Highlights:** the selected cell and its row, column and box
+- **Highlight:** only the selected cell is marked
 - **Undo**, **Erase** and **Hint** (fills in the selected cell, or a random one)
 - **Eraser mode:** double-tap *Erase* to turn it on or off. While it's on, every cell you tap is erased
 - **Timer:** tap it to pause. It also pauses while the app is in the background
