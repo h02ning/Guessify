@@ -13,11 +13,11 @@ A Sudoku game you can install on your phone and play without internet.
 - **Pencil mode** for notes. Placing a number removes that digit from the notes in its row, column and box
 - **Highlight:** only the selected cell is marked
 - **Undo**, **Erase** and **Hint** (fills in the selected cell, or a random one)
-- **Eraser mode:** double-tap *Erase* to turn it on or off. While it's on, every cell you tap is erased
+- **Double-tap any cell** to turn pencil mode on or off
 - **Timer:** tap it to pause. It also pauses while the app is in the background
 - **OLED-friendly dark theme** (default): true black background, so unused pixels stay off.
   The moon/sun button switches between OLED dark, light, and following your phone's setting
-- Keyboard on desktop: `1`–`9`, arrows, `Backspace`, `P` pencil, `E` eraser mode, `H` hint, `Ctrl+Z` undo, `Space` pause
+- Keyboard on desktop: `1`–`9`, arrows, `Backspace`, `P` pencil, `H` hint, `Ctrl+Z` undo, `Space` pause
 
 ## Deploy on Vercel
 
