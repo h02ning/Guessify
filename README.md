@@ -14,7 +14,8 @@ A Sudoku game you can install on your phone and play without internet.
 - **Highlights:** the selected row, column and box, plus every cell (and note) with the same number
 - **Undo**, **Erase** and **Hint** (fills in the selected cell, or a random one)
 - **Timer:** tap it to pause. It also pauses while the app is in the background
-- Light and dark mode follow your phone's setting
+- **OLED-friendly dark theme** (default): true black background, so unused pixels stay off.
+  The moon/sun button switches between OLED dark, light, and following your phone's setting
 - Keyboard on desktop: `1`–`9`, arrows, `Backspace`, `P` pencil, `H` hint, `Ctrl+Z` undo, `Space` pause
 
 ## Deploy on Vercel

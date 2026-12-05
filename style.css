@@ -16,31 +16,32 @@
   --note-same: #2563eb;
   --btn: #e9eef7;
   --btn-active: #d6e0f2;
+  --dialog: #ffffff;
   --shadow: 0 1px 2px rgba(20, 30, 50, .08), 0 4px 16px rgba(20, 30, 50, .06);
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14181f;
-    --surface: #1c222c;
-    --text: #e6eaf0;
-    --muted: #8d97a7;
-    --line: #343d4c;
-    --line-strong: #8b97aa;
-    --given: #e6eaf0;
-    --user: #7aa7ff;
-    --hint: #4fd1a1;
-    --accent: #4b83f0;
-    --cell-related: #252e3b;
-    --cell-same: #2f4166;
-    --cell-selected: #3b5a94;
-    --note-same: #9cc0ff;
-    --btn: #252c38;
-    --btn-active: #313a4a;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
-    color-scheme: dark;
-  }
+/* OLED dark: true black background so unused pixels stay off */
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #000000;
+  --dialog: #000000;
+  --text: #e4e6ea;
+  --muted: #858b96;
+  --line: #24272d;
+  --line-strong: #5f6672;
+  --given: #e4e6ea;
+  --user: #6ea2ff;
+  --hint: #3ecf98;
+  --accent: #3b7cf5;
+  --cell-related: #12161d;
+  --cell-same: #182640;
+  --cell-selected: #213d6b;
+  --note-same: #8fb6ff;
+  --btn: #0c0e12;
+  --btn-active: #1a1d24;
+  --shadow: none;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -96,6 +97,17 @@ svg {
   align-items: center;
   min-height: 44px;
 }
+.left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.icon-btn {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.icon-btn svg { width: 19px; height: 19px; }
 .level {
   font-weight: 700;
   font-size: 18px;
@@ -298,12 +310,13 @@ dialog {
   border: 0;
   padding: 0;
   border-radius: 20px;
-  background: var(--surface);
+  background: var(--dialog);
   color: var(--text);
+  border: 1px solid var(--line);
   width: min(92vw, 380px);
   box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
 }
-dialog::backdrop { background: rgba(10, 15, 25, .45); }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .sheet {
   display: flex;
   flex-direction: column;
@@ -325,6 +338,7 @@ dialog::backdrop { background: rgba(10, 15, 25, .45); }
   text-align: left;
 }
 .level-btn b { font-size: 17px; }
+:root[data-theme="dark"] .level-btn { border: 1px solid var(--line); }
 .level-btn small { color: var(--muted); font-size: 13px; }
 .level-btn:active { background: var(--btn-active); }
 .link-btn { padding: 10px; color: var(--muted); font-weight: 600; }
@@ -352,7 +366,7 @@ dialog::backdrop { background: rgba(10, 15, 25, .45); }
   transform: translate(-50%, -20px);
   padding: 10px 16px;
   border-radius: 12px;
-  background: var(--line-strong);
+  background: var(--text);
   color: var(--bg);
   font-weight: 600;
   font-size: 14px;

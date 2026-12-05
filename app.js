@@ -363,6 +363,43 @@
     e.preventDefault();
   });
 
+  // --- Theme: dark (OLED black) -> light -> auto (follow the phone) ----------------------
+  const THEMES = {
+    dark: { next: 'light', label: 'Theme: OLED dark', icon: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>' },
+    light: {
+      next: 'auto',
+      label: 'Theme: light',
+      icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    },
+    auto: { next: 'dark', label: 'Theme: follow phone', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 000-18z" fill="currentColor"/>' },
+  };
+  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+  const themeBtn = $('themeBtn');
+
+  function applyTheme(pref) {
+    const dark = pref === 'dark' || (pref === 'auto' && darkQuery.matches);
+    const root = document.documentElement;
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.themePref = pref;
+    $('themeColor').content = dark ? '#000000' : '#f4f6fb';
+    themeBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEMES[pref].icon}</svg>`;
+    themeBtn.setAttribute('aria-label', THEMES[pref].label);
+    themeBtn.title = THEMES[pref].label;
+  }
+
+  themeBtn.addEventListener('click', () => {
+    const next = THEMES[document.documentElement.dataset.themePref || 'dark'].next;
+    try {
+      localStorage.setItem('sudoku.theme', next);
+    } catch (e) {
+      /* storage unavailable */
+    }
+    applyTheme(next);
+    toast(THEMES[next].label);
+  });
+  darkQuery.addEventListener('change', () => applyTheme(document.documentElement.dataset.themePref || 'dark'));
+  applyTheme(THEMES[document.documentElement.dataset.themePref] ? document.documentElement.dataset.themePref : 'dark');
+
   // --- Start ------------------------------------------------------------------------------
   render();
   openNewDialog();

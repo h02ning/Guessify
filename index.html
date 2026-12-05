@@ -5,11 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Sudoku</title>
   <meta name="description" content="Offline Sudoku with four difficulty levels, pencil notes, hints and a timer.">
-  <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14181f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#000000" id="themeColor">
+  <script>
+    // Apply the saved theme before the first paint (dark = OLED black by default).
+    (function () {
+      var pref = 'dark';
+      try { pref = localStorage.getItem('sudoku.theme') || 'dark'; } catch (e) {}
+      var dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.themePref = pref;
+      document.getElementById('themeColor').content = dark ? '#000000' : '#f4f6fb';
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Sudoku">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -19,10 +29,13 @@
 <body>
   <div class="app">
     <header class="topbar">
-      <button class="chip" id="newBtn" type="button" aria-label="New game">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        New
-      </button>
+      <div class="left">
+        <button class="chip" id="newBtn" type="button" aria-label="New game">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          New
+        </button>
+        <button class="chip icon-btn" id="themeBtn" type="button" aria-label="Theme"></button>
+      </div>
       <div class="level" id="levelLabel">Sudoku</div>
       <button class="chip timer" id="timerBtn" type="button" aria-label="Pause">
         <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
