@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Sudoku</title>
+  <meta name="description" content="Offline Sudoku with four difficulty levels, pencil notes, hints and a timer.">
+  <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14181f" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sudoku">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="chip" id="newBtn" type="button" aria-label="New game">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New
+      </button>
+      <div class="level" id="levelLabel">Sudoku</div>
+      <button class="chip timer" id="timerBtn" type="button" aria-label="Pause">
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+        <span id="timer">00:00</span>
+      </button>
+    </header>
+
+    <main class="board-wrap">
+      <div class="board" id="board" role="grid" aria-label="Sudoku board"></div>
+      <div class="overlay" id="pauseOverlay" hidden>
+        <button class="big-btn" id="resumeBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+          Resume
+        </button>
+      </div>
+    </main>
+
+    <footer class="controls">
+      <div class="tools">
+        <button class="tool" id="undoBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>
+          <span>Undo</span>
+        </button>
+        <button class="tool" id="eraseBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20H8.5L3.6 15.1a2 2 0 010-2.8L13 2.9a2 2 0 012.8 0l4.3 4.3a2 2 0 010 2.8L11 19"/><path d="M8 9l7 7"/></svg>
+          <span>Erase</span>
+        </button>
+        <button class="tool" id="pencilBtn" type="button" aria-pressed="false">
+          <span class="badge" id="pencilBadge">OFF</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 014 4L7.5 20.5 2 22l1.5-5.5z"/><path d="M15 5l4 4"/></svg>
+          <span>Pencil</span>
+        </button>
+        <button class="tool" id="hintBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0012 2z"/></svg>
+          <span>Hint</span>
+        </button>
+      </div>
+      <div class="numbers" id="numbers"></div>
+    </footer>
+  </div>
+
+  <!-- New game -->
+  <dialog id="newDialog">
+    <form method="dialog" class="sheet">
+      <h2>New game</h2>
+      <p class="sub" id="newSub">Choose a difficulty</p>
+      <div class="levels">
+        <button value="easy" class="level-btn"><b>Easy</b><small>Plenty of clues</small></button>
+        <button value="medium" class="level-btn"><b>Medium</b><small>Fewer clues</small></button>
+        <button value="hard" class="level-btn"><b>Hard</b><small>Needs candidate techniques</small></button>
+        <button value="veryhard" class="level-btn"><b>Very hard</b><small>Advanced solving</small></button>
+      </div>
+      <button value="cancel" class="link-btn" id="cancelNew">Cancel</button>
+    </form>
+  </dialog>
+
+  <!-- Win -->
+  <dialog id="winDialog">
+    <form method="dialog" class="sheet">
+      <div class="trophy" aria-hidden="true">🎉</div>
+      <h2>Solved!</h2>
+      <p class="sub" id="winText"></p>
+      <button value="new" class="big-btn">New game</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="sudoku.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
