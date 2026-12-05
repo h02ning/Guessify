@@ -171,7 +171,7 @@ svg {
   justify-content: center;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  font-size: 7cqmin;
+  font-size: 6cqmin;
   font-weight: 500;
   color: var(--user);
   cursor: pointer;
