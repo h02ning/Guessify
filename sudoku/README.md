@@ -17,15 +17,25 @@ A Sudoku game you can install on your phone and play without internet.
 - Light and dark mode follow your phone's setting
 - Keyboard on desktop: `1`–`9`, arrows, `Backspace`, `P` pencil, `H` hint, `Ctrl+Z` undo, `Space` pause
 
+## Deploy on Vercel
+
+The folder includes a `vercel.json`. It stops browsers caching the service worker, so updates
+reach installed copies, and serves the manifest with the right content type.
+
+1. On vercel.com: **Add New… → Project**, then import the `Guessify` GitHub repository.
+2. Set **Root Directory** to `sudoku`.
+3. Set **Framework Preset** to **Other**, leave the build command empty, and click **Deploy**.
+4. In **Settings → Git**, the production branch must be the branch that has the `sudoku/` folder.
+   Other branches only get preview links, which are login-protected by default.
+
+You get an `https://<project>.vercel.app` address. Every push to the production branch redeploys.
+
 ## Install on your phone
 
-A PWA has to be served over **HTTPS** once. After that it runs fully offline.
-
-1. Host this `sudoku/` folder on any static host, for example GitHub Pages, Netlify or Cloudflare Pages.
-2. Open the URL on your phone:
+1. Open your Vercel URL on your phone:
    - **iPhone (Safari):** Share → *Add to Home Screen*
    - **Android (Chrome):** menu ⋮ → *Install app* (or *Add to Home screen*)
-3. Open it from the home screen. It works in airplane mode.
+2. Open it from the home screen. It works in airplane mode.
 
 ## Run locally (computer)
 
