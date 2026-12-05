@@ -9,14 +9,15 @@ A Sudoku game you can install on your phone and play without internet.
   - Easy / Medium: singles only (Medium has fewer clues)
   - Hard: needs pointing/claiming, pairs/triples or X-wing
   - Very hard: needs techniques harder than those
-- **Number bar** at the bottom, showing how many of each digit are still left
+- **Number bar** right below the grid, showing how many of each digit are still left
 - **Pencil mode** for notes. Placing a number removes that digit from the notes in its row, column and box
-- **Highlights:** the selected row, column and box, plus every cell (and note) with the same number
+- **Highlights:** the selected cell and its row, column and box
 - **Undo**, **Erase** and **Hint** (fills in the selected cell, or a random one)
+- **Eraser mode:** double-tap *Erase* to turn it on or off. While it's on, every cell you tap is erased
 - **Timer:** tap it to pause. It also pauses while the app is in the background
 - **OLED-friendly dark theme** (default): true black background, so unused pixels stay off.
   The moon/sun button switches between OLED dark, light, and following your phone's setting
-- Keyboard on desktop: `1`–`9`, arrows, `Backspace`, `P` pencil, `H` hint, `Ctrl+Z` undo, `Space` pause
+- Keyboard on desktop: `1`–`9`, arrows, `Backspace`, `P` pencil, `E` eraser mode, `H` hint, `Ctrl+Z` undo, `Space` pause
 
 ## Deploy on Vercel
 

@@ -13,7 +13,6 @@
   --cell-related: #e6ecf6;
   --cell-same: #c7d7f5;
   --cell-selected: #9fc0fb;
-  --note-same: #2563eb;
   --btn: #e9eef7;
   --btn-active: #d6e0f2;
   --dialog: #ffffff;
@@ -37,7 +36,6 @@
   --cell-related: #12161d;
   --cell-same: #182640;
   --cell-selected: #213d6b;
-  --note-same: #8fb6ff;
   --btn: #0c0e12;
   --btn-active: #1a1d24;
   --shadow: none;
@@ -140,7 +138,7 @@ svg {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end; /* keep the board right above the number bar */
   justify-content: center;
   position: relative;
   container-type: size;
@@ -180,7 +178,6 @@ svg {
 .cell.r8 { border-bottom: 0; }
 
 .cell.related { background: var(--cell-related); }
-.cell.same { background: var(--cell-same); }
 .cell.selected { background: var(--cell-selected); }
 
 .cell.given { color: var(--given); font-weight: 600; }
@@ -203,10 +200,6 @@ svg {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.cell .notes span.hl {
-  color: var(--note-same);
-  font-weight: 800;
 }
 
 .cell.pop .value { animation: pop .18s ease-out; }
@@ -256,6 +249,7 @@ svg {
 .tool svg { width: 26px; height: 26px; color: var(--text); }
 .tool:active { background: var(--btn); }
 .tool:disabled { opacity: .35; }
+.tool .badge[hidden] { display: none; }
 .tool .badge {
   position: absolute;
   top: 2px;
@@ -275,10 +269,13 @@ svg {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   gap: 4px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
 }
 .num {
   position: relative;
-  height: 62px;
+  height: 52px;
   border-radius: 10px;
   background: var(--btn);
   display: flex;
@@ -287,20 +284,20 @@ svg {
   justify-content: center;
   color: var(--accent);
 }
-.num b { font-size: 28px; font-weight: 500; line-height: 1; }
+.num b { font-size: 23px; font-weight: 500; line-height: 1; }
 .num small {
-  font-size: 10px;
+  font-size: 9px;
   color: var(--muted);
-  margin-top: 3px;
+  margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
 .num:active { background: var(--btn-active); transform: scale(.96); }
 .num.done { visibility: hidden; }
-.pencil-on .num b { font-size: 20px; color: var(--muted); }
+.pencil-on .num b { font-size: 17px; color: var(--muted); }
 
 @media (max-height: 640px) {
-  .num { height: 50px; }
-  .num b { font-size: 24px; }
+  .num { height: 44px; }
+  .num b { font-size: 20px; }
   .tool { padding: 4px 0; }
   .tool svg { width: 22px; height: 22px; }
 }
@@ -366,8 +363,9 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
   transform: translate(-50%, -20px);
   padding: 10px 16px;
   border-radius: 12px;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--btn-active);
+  color: var(--text);
+  border: 1px solid var(--line);
   font-weight: 600;
   font-size: 14px;
   opacity: 0;

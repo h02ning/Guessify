@@ -24,6 +24,7 @@
     notes: [], // 9-bit pencil masks
     selected: -1,
     pencil: false,
+    eraser: false, // sticky eraser mode: tapping a cell erases it
     history: [],
     seconds: 0,
     paused: false,
@@ -55,6 +56,7 @@
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       select(i);
+      if (state.eraser) erase();
     });
     boardEl.appendChild(el);
     cells.push({ el, value, noteEls });
@@ -75,7 +77,6 @@
   // --- Rendering ------------------------------------------------------------------
   function render() {
     const sel = state.selected;
-    const focus = sel >= 0 ? state.values[sel] : 0;
     for (let i = 0; i < 81; i++) {
       const c = cells[i];
       const v = state.values[i];
@@ -84,7 +85,6 @@
       cl.toggle('given', state.given[i]);
       cl.toggle('hint', state.hint[i]);
       cl.toggle('selected', i === sel);
-      cl.toggle('same', i !== sel && focus > 0 && v === focus);
       cl.toggle(
         'related',
         sel >= 0 && i !== sel && (ROW[i] === ROW[sel] || COL[i] === COL[sel] || BOX[i] === BOX[sel])
@@ -92,9 +92,7 @@
       const n = v ? 0 : state.notes[i];
       for (let d = 1; d <= 9; d++) {
         const ne = c.noteEls[d - 1];
-        const on = (n & bit(d)) !== 0;
-        ne.textContent = on ? d : '';
-        ne.classList.toggle('hl', on && d === focus);
+        ne.textContent = n & bit(d) ? d : '';
       }
     }
 
@@ -108,6 +106,8 @@
 
     pencilBtn.setAttribute('aria-pressed', String(state.pencil));
     $('pencilBadge').textContent = state.pencil ? 'ON' : 'OFF';
+    $('eraseBtn').setAttribute('aria-pressed', String(state.eraser));
+    $('eraseBadge').hidden = !state.eraser;
     numbersEl.classList.toggle('pencil-on', state.pencil);
     $('undoBtn').disabled = state.history.length === 0;
   }
@@ -155,6 +155,7 @@
 
   function input(d) {
     if (!state.playing || state.paused) return;
+    state.eraser = false; // picking a number leaves eraser mode
     const i = state.selected;
     if (i < 0) {
       toast('Tap a cell first');
@@ -299,6 +300,7 @@
       values: puzzle.slice(),
       notes: new Array(81).fill(0),
       selected: -1,
+      eraser: false,
       history: [],
       seconds: 0,
       playing: true,
@@ -337,10 +339,31 @@
   // --- Wiring --------------------------------------------------------------------------
   $('newBtn').addEventListener('click', openNewDialog);
   $('undoBtn').addEventListener('click', undo);
-  $('eraseBtn').addEventListener('click', erase);
+  function setEraser(on) {
+    state.eraser = on;
+    if (on) state.pencil = false;
+    toast(on ? 'Eraser on: tap cells to erase' : 'Eraser off');
+    render();
+  }
+
+  // Single tap erases the selected cell; double tap toggles eraser mode.
+  let eraseTapTimer = 0;
+  $('eraseBtn').addEventListener('click', () => {
+    if (eraseTapTimer) {
+      clearTimeout(eraseTapTimer);
+      eraseTapTimer = 0;
+      setEraser(!state.eraser);
+      return;
+    }
+    eraseTapTimer = setTimeout(() => {
+      eraseTapTimer = 0;
+      erase();
+    }, 280);
+  });
   $('hintBtn').addEventListener('click', hint);
   pencilBtn.addEventListener('click', () => {
     state.pencil = !state.pencil;
+    state.eraser = false;
     render();
   });
   timerBtn.addEventListener('click', () => setPaused(!state.paused));
@@ -357,6 +380,7 @@
     else if (k === 'ArrowRight') moveSelection(0, 1);
     else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') undo();
     else if (k === 'p' || k === 'n') pencilBtn.click();
+    else if (k === 'e') setEraser(!state.eraser);
     else if (k === 'h') hint();
     else if (k === ' ') setPaused(!state.paused);
     else return;
