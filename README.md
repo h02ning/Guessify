@@ -12,7 +12,10 @@ A Sudoku game you can install on your phone and play without internet.
 - **Number bar** right below the grid, showing how many of each digit are still left
 - **Pencil mode** for notes. Placing a number removes that digit from the notes in its row, column and box
 - **Highlight:** only the selected cell is marked
-- **Undo**, **Erase** and **Hint** (fills in the selected cell, or a random one)
+- **Hint** explains the easiest next step (singles, pointing/claiming, pairs/triples, X-wing) and shades the
+  cells involved. You can then apply it: it fills in the number, or updates your notes if the step only
+  rules digits out. Wrong numbers are pointed out first. If no technique applies, it offers to reveal a number
+- **Undo** and **Erase**
 - **Double-tap any cell** to turn pencil mode on or off
 - **Timer:** tap it to pause. It also pauses while the app is in the background
 - **OLED-friendly dark theme** (default): true black background, so unused pixels stay off.
@@ -48,7 +51,7 @@ python3 -m http.server 8000
 | File | Purpose |
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | UI and game logic |
-| `sudoku.js` | Puzzle generator, solver and difficulty grader |
+| `sudoku.js` | Puzzle generator, solver, difficulty grader and hint finder |
 | `sw.js` | Service worker that caches everything for offline use |
 | `manifest.webmanifest`, `icons/` | Install metadata and icons |
 

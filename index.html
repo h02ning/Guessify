@@ -57,7 +57,7 @@
 
     <footer class="controls">
       <div class="numbers" id="numbers"></div>
-      <div class="tools">
+      <div class="tools" id="tools">
         <button class="tool" id="undoBtn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>
           <span>Undo</span>
@@ -76,6 +76,14 @@
           <span>Hint</span>
         </button>
       </div>
+      <section class="hint-panel" id="hintPanel" aria-labelledby="hintTitle" hidden>
+        <div class="hint-head">
+          <b id="hintTitle"></b>
+          <button class="chip" id="hintClose" type="button">Close</button>
+          <button class="chip primary" id="hintApply" type="button" aria-describedby="hintTitle hintText"></button>
+        </div>
+        <p id="hintText"></p>
+      </section>
     </footer>
     </div>
   </div>

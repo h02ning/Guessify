@@ -1,5 +1,5 @@
 /*
- * Sudoku engine: puzzle generation, uniqueness checking and difficulty grading.
+ * Sudoku engine: puzzle generation, uniqueness checking, difficulty grading and hints.
  * Works in the page and inside a Web Worker (no DOM access).
  *
  * Grids are arrays of 81 numbers, row by row; 0 means empty.
@@ -140,192 +140,211 @@ const Sudoku = (() => {
     return out;
   }
 
-  // --- Human-style grader -------------------------------------------------------
-  /**
-   * Solves the puzzle with human techniques and returns the hardest tier needed:
-   *   1 = singles only (naked and hidden singles)
-   *   2 = locked candidates (pointing / claiming)
-   *   3 = naked pairs/triples, hidden pairs, X-wing
-   *   4 = needs something harder than the above (chains, guessing...)
+  // --- Human-style techniques -----------------------------------------------------
+  /*
+   * Each technique looks for one step and returns it, or null. A step is
+   *   { tier, tech, cells, units, digits, place: [cell, digit] }  or
+   *   { tier, tech, cells, units, digits, elim: [[cell, mask], ...] }
+   * `cells` form the pattern and `units` (indexes into UNITS) are where it applies.
+   * Tiers: 1 = singles, 2 = locked candidates, 3 = pairs/triples and X-wing.
    */
-  function grade(puzzle) {
-    const g = puzzle.slice();
-    const cand = new Array(81).fill(0);
-    for (let i = 0; i < 81; i++) {
-      if (g[i]) continue;
+  const BOXES_FIRST = [...UNITS.keys()].map((u) => (u + 18) % 27);
+
+  function candidatesOf(g) {
+    return g.map((v, i) => {
+      if (v) return 0;
       let m = ALL;
       for (const p of PEERS[i]) if (g[p]) m &= ~bit(g[p]);
-      cand[i] = m;
-    }
+      return m;
+    });
+  }
 
-    const place = (i, d) => {
-      g[i] = d;
-      cand[i] = 0;
-      const b = bit(d);
-      for (const p of PEERS[i]) cand[p] &= ~b;
-    };
+  /** The eliminations of mask `m` that would change something in `cells`. */
+  const removals = (cand, cells, m) => cells.filter((i) => cand[i] & m).map((i) => [i, cand[i] & m]);
 
-    // Removes digit mask `m` from cell i; returns true if something changed.
-    const eliminate = (i, m) => {
-      if (g[i] || !(cand[i] & m)) return false;
-      cand[i] &= ~m;
-      return true;
-    };
-
-    function nakedSingle() {
-      let found = false;
-      for (let i = 0; i < 81; i++) {
-        if (!g[i] && POP[cand[i]] === 1) {
-          place(i, digitsOf(cand[i])[0]);
-          found = true;
-        }
-      }
-      return found;
-    }
-
-    function hiddenSingle() {
-      for (const unit of UNITS) {
-        for (let d = 1; d <= 9; d++) {
-          const b = bit(d);
-          let spot = -1;
-          let n = 0;
-          for (const i of unit) {
-            if (cand[i] & b) {
-              spot = i;
-              n++;
-            }
-          }
-          if (n === 1) {
-            place(spot, d);
-            return true;
-          }
-        }
-      }
-      return false;
-    }
-
-    function lockedCandidates() {
-      let changed = false;
-      // Pointing: a digit inside a box confined to one row/column.
-      for (let bx = 0; bx < 9; bx++) {
-        const box = UNITS[18 + bx];
-        for (let d = 1; d <= 9; d++) {
-          const b = bit(d);
-          const cells = box.filter((i) => cand[i] & b);
-          if (cells.length < 2) continue;
-          const lines = [];
-          if (cells.every((i) => ROW[i] === ROW[cells[0]])) lines.push(UNITS[ROW[cells[0]]]);
-          if (cells.every((i) => COL[i] === COL[cells[0]])) lines.push(UNITS[9 + COL[cells[0]]]);
-          for (const line of lines) {
-            for (const i of line) if (BOX[i] !== bx && eliminate(i, b)) changed = true;
-          }
-        }
-      }
-      if (changed) return true;
-      // Claiming: a digit inside a row/column confined to one box.
-      for (let u = 0; u < 18; u++) {
-        const line = UNITS[u];
-        for (let d = 1; d <= 9; d++) {
-          const b = bit(d);
-          const cells = line.filter((i) => cand[i] & b);
-          if (cells.length < 2) continue;
-          const bx = BOX[cells[0]];
-          if (!cells.every((i) => BOX[i] === bx)) continue;
-          for (const i of UNITS[18 + bx]) if (!line.includes(i) && eliminate(i, b)) changed = true;
-        }
-      }
-      return changed;
-    }
-
-    function combos(arr, k, start = 0, acc = [], out = []) {
-      if (acc.length === k) {
-        out.push(acc.slice());
-        return out;
-      }
-      for (let i = start; i < arr.length; i++) {
-        acc.push(arr[i]);
-        combos(arr, k, i + 1, acc, out);
-        acc.pop();
-      }
-      return out;
-    }
-
-    function subsets() {
-      let changed = false;
-      for (const unit of UNITS) {
-        const empty = unit.filter((i) => !g[i]);
-        // Naked pairs and triples.
-        for (const k of [2, 3]) {
-          if (empty.length <= k) continue;
-          for (const set of combos(empty, k)) {
-            let m = 0;
-            for (const i of set) m |= cand[i];
-            if (POP[m] !== k) continue;
-            for (const i of empty) if (!set.includes(i) && eliminate(i, m)) changed = true;
-          }
-        }
-        // Hidden pairs.
-        const where = {};
-        for (let d = 1; d <= 9; d++) where[d] = empty.filter((i) => cand[i] & bit(d));
-        for (let d1 = 1; d1 <= 9; d1++) {
-          if (where[d1].length !== 2) continue;
-          for (let d2 = d1 + 1; d2 <= 9; d2++) {
-            const w = where[d2];
-            if (w.length === 2 && w[0] === where[d1][0] && w[1] === where[d1][1]) {
-              const keep = bit(d1) | bit(d2);
-              for (const i of w) if (eliminate(i, ALL & ~keep)) changed = true;
-            }
-          }
-        }
-        if (changed) return true;
-      }
-      return changed;
-    }
-
-    function xWing() {
-      let changed = false;
+  function hiddenSingle(cand) {
+    for (const u of BOXES_FIRST) {
       for (let d = 1; d <= 9; d++) {
         const b = bit(d);
-        for (const [base, cross, posOf] of [
-          [0, 9, (i) => COL[i]], // rows as base, eliminate in columns
-          [9, 0, (i) => ROW[i]], // columns as base, eliminate in rows
-        ]) {
-          const pairs = [];
-          for (let u = 0; u < 9; u++) {
-            const cells = UNITS[base + u].filter((i) => cand[i] & b);
-            if (cells.length === 2) pairs.push({ u, a: posOf(cells[0]), c: posOf(cells[1]) });
-          }
-          for (let x = 0; x < pairs.length; x++) {
-            for (let y = x + 1; y < pairs.length; y++) {
-              const p = pairs[x];
-              const q = pairs[y];
-              if (p.a !== q.a || p.c !== q.c) continue;
-              for (const line of [UNITS[cross + p.a], UNITS[cross + p.c]]) {
-                for (const i of line) {
-                  const u = base === 0 ? ROW[i] : COL[i];
-                  if (u !== p.u && u !== q.u && eliminate(i, b)) changed = true;
-                }
-              }
-            }
+        let spot = -1;
+        let n = 0;
+        for (const i of UNITS[u]) {
+          if (cand[i] & b) {
+            spot = i;
+            n++;
           }
         }
+        if (n === 1) return { tier: 1, tech: 'hiddenSingle', cells: [spot], units: [u], digits: [d], place: [spot, d] };
       }
-      return changed;
     }
+    return null;
+  }
 
+  function nakedSingle(cand) {
+    const i = cand.findIndex((m) => POP[m] === 1);
+    if (i < 0) return null;
+    const d = digitsOf(cand[i])[0];
+    return { tier: 1, tech: 'nakedSingle', cells: [i], units: [ROW[i], 9 + COL[i], 18 + BOX[i]], digits: [d], place: [i, d] };
+  }
+
+  /** Pointing (box confined to a line), then claiming (line confined to a box). */
+  function lockedCandidates(cand) {
+    for (const u of BOXES_FIRST) {
+      for (let d = 1; d <= 9; d++) {
+        const b = bit(d);
+        const cells = UNITS[u].filter((i) => cand[i] & b);
+        if (cells.length < 2 || cells.length > 3) continue;
+        const c0 = cells[0];
+        for (const v of u >= 18 ? [ROW[c0], 9 + COL[c0]] : [18 + BOX[c0]]) {
+          if (!cells.every((i) => UNITS[v].includes(i))) continue;
+          const elim = removals(cand, UNITS[v].filter((i) => !cells.includes(i)), b);
+          if (elim.length) return { tier: 2, tech: 'locked', cells, units: [u, v], digits: [d], elim };
+        }
+      }
+    }
+    return null;
+  }
+
+  function combos(arr, k, start = 0, acc = [], out = []) {
+    if (acc.length === k) {
+      out.push(acc.slice());
+      return out;
+    }
+    for (let i = start; i < arr.length; i++) {
+      acc.push(arr[i]);
+      combos(arr, k, i + 1, acc, out);
+      acc.pop();
+    }
+    return out;
+  }
+
+  function nakedSubset(cand, k) {
+    for (const u of BOXES_FIRST) {
+      const empty = UNITS[u].filter((i) => cand[i]);
+      if (empty.length <= k) continue;
+      for (const cells of combos(empty, k)) {
+        let m = 0;
+        for (const i of cells) m |= cand[i];
+        if (POP[m] !== k) continue;
+        const elim = removals(cand, empty.filter((i) => !cells.includes(i)), m);
+        if (elim.length) return { tier: 3, tech: 'nakedSubset', cells, units: [u], digits: digitsOf(m), elim };
+      }
+    }
+    return null;
+  }
+
+  function hiddenPair(cand) {
+    for (const u of BOXES_FIRST) {
+      const where = [];
+      for (let d = 1; d <= 9; d++) where[d] = UNITS[u].filter((i) => cand[i] & bit(d));
+      for (let d1 = 1; d1 <= 9; d1++) {
+        if (where[d1].length !== 2) continue;
+        for (let d2 = d1 + 1; d2 <= 9; d2++) {
+          const cells = where[d2];
+          if (cells.length !== 2 || cells[0] !== where[d1][0] || cells[1] !== where[d1][1]) continue;
+          const elim = removals(cand, cells, ALL & ~(bit(d1) | bit(d2)));
+          if (elim.length) return { tier: 3, tech: 'hiddenPair', cells, units: [u], digits: [d1, d2], elim };
+        }
+      }
+    }
+    return null;
+  }
+
+  function xWing(cand) {
+    for (let d = 1; d <= 9; d++) {
+      const b = bit(d);
+      for (const base of [0, 9]) {
+        const pos = base ? ROW : COL; // position along a base line = index of the crossing line
+        const pairs = [];
+        for (let u = base; u < base + 9; u++) {
+          const cells = UNITS[u].filter((i) => cand[i] & b);
+          if (cells.length === 2) pairs.push({ u, cells });
+        }
+        for (const [p, q] of combos(pairs, 2)) {
+          if (p.cells.some((c, n) => pos[c] !== pos[q.cells[n]])) continue;
+          const cells = [...p.cells, ...q.cells];
+          const cross = p.cells.map((c) => 9 - base + pos[c]);
+          const others = cross.flatMap((u) => UNITS[u]).filter((i) => !cells.includes(i));
+          const elim = removals(cand, others, b);
+          if (elim.length) return { tier: 3, tech: 'xWing', cells, units: [p.u, q.u, ...cross], digits: [d], elim };
+        }
+      }
+    }
+    return null;
+  }
+
+  /** The easiest next step for these candidates, or null when no technique applies. */
+  const findStep = (cand) =>
+    hiddenSingle(cand) ||
+    nakedSingle(cand) ||
+    lockedCandidates(cand) ||
+    nakedSubset(cand, 2) ||
+    hiddenPair(cand) ||
+    nakedSubset(cand, 3) ||
+    xWing(cand);
+
+  const eliminate = (cand, elim) => {
+    for (const [i, m] of elim) cand[i] &= ~m;
+  };
+
+  /**
+   * Solves the puzzle with the techniques above and returns the hardest tier needed,
+   * or 4 if it needs something harder (chains, guessing...).
+   */
+  function grade(puzzle) {
+    const cand = candidatesOf(puzzle);
+    let left = puzzle.filter((v) => !v).length;
     let tier = 1;
+    while (left) {
+      const step = findStep(cand);
+      if (!step) return 4;
+      tier = Math.max(tier, step.tier);
+      if (step.place) {
+        const [i, d] = step.place;
+        cand[i] = 0;
+        for (const p of PEERS[i]) cand[p] &= ~bit(d);
+        left--;
+      } else {
+        eliminate(cand, step.elim);
+      }
+    }
+    return tier;
+  }
+
+  /**
+   * Finds the step to explain for a game in progress. Besides findStep's steps:
+   *   { tech: 'wrong', cells: [i] }   a filled-in number is not the solution's
+   *   { tech: 'reveal', place }       no technique applies, so a number is just given
+   * Eliminations the player's notes already show are taken as done and skipped.
+   * `cand` holds the candidates the step is based on; `viaNotes` is true when the
+   * reasoning relies on those skipped eliminations. Returns null if the board is solved.
+   */
+  function nextHint(values, notes, solution) {
+    const wrong = values.findIndex((v, i) => v && v !== solution[i]);
+    if (wrong >= 0) return { tech: 'wrong', cells: [wrong], units: [], digits: [values[wrong]] };
+    if (!values.includes(0)) return null;
+
+    const plain = candidatesOf(values);
+    const cand = plain.slice();
     for (;;) {
-      if (!g.includes(0)) return tier;
-      if (nakedSingle() || hiddenSingle()) continue;
-      if (lockedCandidates()) {
-        tier = Math.max(tier, 2);
+      const step = findStep(cand);
+      if (!step) {
+        let i = -1;
+        cand.forEach((m, j) => {
+          if (m && (i < 0 || POP[m] < POP[cand[i]])) i = j;
+        });
+        return { tech: 'reveal', cells: [i], units: [], digits: [solution[i]], place: [i, solution[i]], cand };
+      }
+      if (step.elim && step.elim.every(([i, m]) => notes[i] && !(notes[i] & m))) {
+        eliminate(cand, step.elim);
         continue;
       }
-      if (subsets() || xWing()) {
-        tier = Math.max(tier, 3);
-        continue;
-      }
-      return 4;
+      // Naked patterns rest on all candidates of their cells, the others on where a digit fits in a unit.
+      const naked = step.tech.startsWith('naked');
+      const basis = naked ? step.cells : step.units.slice(0, step.tech === 'xWing' ? 2 : 1).flatMap((u) => UNITS[u]);
+      const mask = naked ? ALL : step.digits.reduce((m, d) => m | bit(d), 0);
+      const viaNotes = basis.some((i) => (cand[i] ^ plain[i]) & mask);
+      return { ...step, cand, viaNotes };
     }
   }
 
@@ -383,7 +402,7 @@ const Sudoku = (() => {
     return best;
   }
 
-  return { generate, grade, solve, countSolutions, PEERS, ROW, COL, BOX };
+  return { generate, grade, nextHint, solve, countSolutions, UNITS, PEERS, ROW, COL, BOX };
 })();
 
 if (typeof self !== 'undefined') self.Sudoku = Sudoku;

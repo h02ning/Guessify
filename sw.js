@@ -1,5 +1,6 @@
 /* Service worker: caches the whole app so it runs offline. */
-const CACHE = 'sudoku-v7';
+const CACHE = 'sudoku-v8';
+// The 512px icons are left out: only the installer needs them, and it fetches them itself.
 const ASSETS = [
   './',
   './index.html',
@@ -9,8 +10,6 @@ const ASSETS = [
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
 ];
 
