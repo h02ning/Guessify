@@ -12,6 +12,9 @@
   --accent-text: #ffffff;
   --cell-same: #c7d7f5;
   --cell-selected: #9fc0fb;
+  --hint-unit: #eaf0fb;
+  --hint-cell: #a9e3c9;
+  --hint-elim: #ffd3b8;
   --btn: #e9eef7;
   --btn-active: #d6e0f2;
   --dialog: #ffffff;
@@ -34,6 +37,9 @@
   --accent: #3b7cf5;
   --cell-same: #182640;
   --cell-selected: #264a85;
+  --hint-unit: #10151f;
+  --hint-cell: #14563c;
+  --hint-elim: #5c3013;
   --btn: #0c0e12;
   --btn-active: #1a1d24;
   --shadow: none;
@@ -181,7 +187,12 @@ svg {
 .cell.c8 { border-right: 0; }
 .cell.r8 { border-bottom: 0; }
 
-.cell.selected { background: var(--cell-selected); }
+.board:not(.hinting) .cell.selected { background: var(--cell-selected); }
+
+/* Only while a hint is open: its row/column/box, its pattern, and cells losing candidates */
+.cell.h-unit { background: var(--hint-unit); }
+.cell.h-cell { background: var(--hint-cell); }
+.cell.h-elim { background: var(--hint-elim); }
 
 .cell.given { color: var(--given); font-weight: 600; }
 .cell.hint { color: var(--hint); font-weight: 600; }
@@ -227,6 +238,7 @@ svg {
 
 /* --- Controls ------------------------------------------------------------- */
 .controls {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -305,6 +317,31 @@ svg {
   .tool { padding: 4px 0; }
   .tool svg { width: 22px; height: 22px; }
 }
+
+/* Explained hint: covers the controls, so the board stays visible */
+.hint-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--bg);
+}
+.hint-panel[hidden] { display: none; }
+.hint-head { display: flex; align-items: center; gap: 8px; }
+.hint-head b { flex: 1; font-size: 17px; }
+.hint-panel p {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.chip.primary { background: var(--accent); color: var(--accent-text); }
 
 /* --- Dialogs ------------------------------------------------------------------ */
 dialog {
